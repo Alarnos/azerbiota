@@ -1,0 +1,12 @@
+## Interface: 16001
+## Title: Azerbiota
+## Notes: Shows your current biome under the minimap.
+## Author: Alarnos
+## Version: 0.1.0
+## SavedVariables: AzerbiotaDB
+
+Locale.lua
+Data/Zones.lua
+Core.lua
+Biome.lua
+Probe.lua
