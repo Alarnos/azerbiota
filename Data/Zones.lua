@@ -1,95 +1,149 @@
 local _, ns = ...
 
--- uiMapID -> biome. IDs come from the UiMap table of build 1.60.1.
-ns.zoneBiomes = {
-    -- Kalimdor
-    [1411] = "BADLANDS",         -- Durotar
-    [1412] = "GRASSLAND",        -- Mulgore
-    [1413] = "SAVANNA",          -- The Barrens
-    [1438] = "ENCHANTED_FOREST", -- Teldrassil
-    [1439] = "COAST",            -- Darkshore
-    [1440] = "ENCHANTED_FOREST", -- Ashenvale
-    [1441] = "BADLANDS",         -- Thousand Needles
-    [1442] = "MOUNTAINS",        -- Stonetalon Mountains
-    [1443] = "BADLANDS",         -- Desolace
-    [1444] = "JUNGLE",           -- Feralas
-    [1445] = "SWAMP",            -- Dustwallow Marsh
-    [1446] = "DESERT",           -- Tanaris
-    [1447] = "COAST",            -- Azshara
-    [1448] = "CORRUPTED_FOREST", -- Felwood
-    [1449] = "JUNGLE",           -- Un'Goro Crater
-    [1450] = "ENCHANTED_FOREST", -- Moonglade
-    [1451] = "DESERT",           -- Silithus
-    [1452] = "SNOWY_FOREST",     -- Winterspring
-    [1454] = "CITY",             -- Orgrimmar
-    [1456] = "CITY",             -- Thunder Bluff
-    [1457] = "CITY",             -- Darnassus
-
-    -- Eastern Kingdoms
-    [1416] = "MOUNTAINS",        -- Alterac Mountains
-    [1417] = "GRASSLAND",        -- Arathi Highlands
-    [1418] = "BADLANDS",         -- Badlands
-    [1419] = "BADLANDS",         -- Blasted Lands
-    [1420] = "DARK_FOREST",      -- Tirisfal Glades
-    [1421] = "DARK_FOREST",      -- Silverpine Forest
-    [1422] = "PLAGUELANDS",      -- Western Plaguelands
-    [1423] = "PLAGUELANDS",      -- Eastern Plaguelands
-    [1424] = "GRASSLAND",        -- Hillsbrad Foothills
-    [1425] = "FOREST",           -- The Hinterlands
-    [1426] = "SNOWY_FOREST",     -- Dun Morogh
-    [1427] = "VOLCANIC",         -- Searing Gorge
-    [1428] = "VOLCANIC",         -- Burning Steppes
-    [1429] = "FOREST",           -- Elwynn Forest
-    [1430] = "MOUNTAINS",        -- Deadwind Pass
-    [1431] = "DARK_FOREST",      -- Duskwood
-    [1432] = "MOUNTAINS",        -- Loch Modan
-    [1433] = "MOUNTAINS",        -- Redridge Mountains
-    [1434] = "JUNGLE",           -- Stranglethorn Vale
-    [1435] = "SWAMP",            -- Swamp of Sorrows
-    [1436] = "FARMLAND",         -- Westfall
-    [1437] = "SWAMP",            -- Wetlands
-    [1453] = "CITY",             -- Stormwind City
-    [1455] = "UNDERGROUND",      -- Ironforge
-    [1458] = "UNDERGROUND",      -- Undercity
-
-    -- Battlegrounds
-    [1459] = "SNOWY_FOREST",     -- Alterac Valley
-    [1460] = "FOREST",           -- Warsong Gulch
-    [1461] = "GRASSLAND",        -- Arathi Basin
-
-    -- TODO: new in Forever, to be classified in game:
-    -- 2482 Mount Hyjal, 2521/2665 Zephras Isle, 2524 Darkspear Islands,
-    -- 2548 Riverglades, 2652 Shen'dralas
-}
-
--- AreaTable ID -> biome, for subzones that differ from their zone.
-ns.areaBiomes = {
-    [386] = "OASIS",        -- The Forgotten Pools (The Barrens)
-    [387] = "OASIS",        -- Lushwater Oasis (The Barrens)
-    [388] = "OASIS",        -- The Stagnant Oasis (The Barrens)
-    [537] = "VOLCANIC",     -- Fire Plume Ridge (Un'Goro Crater)
-    [543] = "HOT_SPRINGS",  -- Golakka Hot Springs (Un'Goro Crater)
-    [1942] = "SWAMP",       -- The Marshlands (Un'Goro Crater)
-    [2246] = "HOT_SPRINGS", -- Frostfire Hot Springs (Winterspring)
+-- Official biomes, as used by item effects such as "doubled in Snowy areas".
+-- They come from the area groups those effects require in build 1.60.1. The
+-- game also has Volcanic items, but no area belongs to that biome yet.
+ns.biomeOrder = {
+    "FOREST", "SWAMP", "WASTELAND", "DESERT", "SNOWY",
+    "MOUNTAINOUS", "HAUNTED", "UNDERGROUND", "CITY",
 }
 
 ns.biomeColors = {
-    FOREST = { 0.40, 0.80, 0.35 },
-    SNOWY_FOREST = { 0.65, 0.88, 1.00 },
-    ENCHANTED_FOREST = { 0.70, 0.60, 1.00 },
-    DARK_FOREST = { 0.55, 0.65, 0.60 },
-    CORRUPTED_FOREST = { 0.65, 0.80, 0.20 },
-    JUNGLE = { 0.15, 0.80, 0.40 },
-    GRASSLAND = { 0.65, 0.85, 0.40 },
-    FARMLAND = { 0.90, 0.80, 0.40 },
-    SAVANNA = { 0.90, 0.70, 0.35 },
-    DESERT = { 1.00, 0.85, 0.45 },
-    OASIS = { 0.30, 0.85, 0.75 },
-    BADLANDS = { 0.90, 0.55, 0.35 },
-    SWAMP = { 0.50, 0.65, 0.35 },
-    MOUNTAINS = { 0.75, 0.75, 0.75 },
-    VOLCANIC = { 1.00, 0.40, 0.20 },
-    HOT_SPRINGS = { 0.45, 0.85, 0.95 },
-    PLAGUELANDS = { 0.80, 0.60, 0.25 },
-    COAST = { 0.40, 0.70, 0.95 },
+    FOREST = "66cc59",
+    SWAMP = "8fae5a",
+    WASTELAND = "d98c59",
+    DESERT = "ffd973",
+    SNOWY = "a6e0ff",
+    MOUNTAINOUS = "bfbfbf",
+    HAUNTED = "b399ff",
+    UNDERGROUND = "c49a6c",
+    CITY = "ffb347",
+}
+
+-- AreaTable ID -> biomes, for zones and instances.
+ns.zoneBiomes = {
+    [3428] = { "DESERT", "CITY" }, -- Ahn'Qiraj
+    [16620] = { "UNDERGROUND", "CITY" }, -- Alcaz Prison
+    [36] = { "SNOWY", "MOUNTAINOUS" }, -- Alterac Mountains
+    [2597] = { "FOREST", "SNOWY", "MOUNTAINOUS" }, -- Alterac Valley
+    [3358] = { "FOREST", "MOUNTAINOUS" }, -- Arathi Basin
+    [45] = { "FOREST", "MOUNTAINOUS" }, -- Arathi Highlands
+    [16870] = { "FOREST", "MOUNTAINOUS" }, -- Archimonde's Fall
+    [331] = { "FOREST" }, -- Ashenvale
+    [16] = { "FOREST", "MOUNTAINOUS" }, -- Azshara
+    [3] = { "WASTELAND", "DESERT", "MOUNTAINOUS" }, -- Badlands
+    [719] = { "CITY" }, -- Blackfathom Deeps
+    [16554] = { "FOREST", "MOUNTAINOUS", "UNDERGROUND", "CITY" }, -- Blackmaw Hold
+    [1584] = { "UNDERGROUND", "CITY" }, -- Blackrock Depths
+    [25] = { "MOUNTAINOUS", "CITY" }, -- Blackrock Mountain
+    [1583] = { "UNDERGROUND", "CITY" }, -- Blackrock Spire
+    [2677] = { "UNDERGROUND", "CITY" }, -- Blackwing Lair
+    [4] = { "WASTELAND", "DESERT" }, -- Blasted Lands
+    [46] = { "WASTELAND", "MOUNTAINOUS" }, -- Burning Steppes
+    [16544] = { "CITY" }, -- City of Dalaran
+    [16560] = { "CITY" }, -- City of Dalaran
+    [148] = { "FOREST", "SWAMP" }, -- Darkshore
+    [16606] = { "FOREST" }, -- Darkspear Islands
+    [1657] = { "FOREST", "CITY" }, -- Darnassus
+    [41] = { "WASTELAND", "MOUNTAINOUS", "HAUNTED" }, -- Deadwind Pass
+    [405] = { "WASTELAND", "DESERT" }, -- Desolace
+    [2557] = { "FOREST", "HAUNTED", "CITY" }, -- Dire Maul
+    [1] = { "FOREST", "SNOWY", "MOUNTAINOUS" }, -- Dun Morogh
+    [14] = { "WASTELAND", "DESERT" }, -- Durotar
+    [10] = { "FOREST", "HAUNTED" }, -- Duskwood
+    [15] = { "FOREST", "SWAMP" }, -- Dustwallow Marsh
+    [139] = { "FOREST", "WASTELAND", "HAUNTED" }, -- Eastern Plaguelands
+    [12] = { "FOREST" }, -- Elwynn Forest
+    [16732] = { "FOREST", "SWAMP" }, -- Excavation Site: Wetlands
+    [361] = { "FOREST", "WASTELAND", "HAUNTED" }, -- Felwood
+    [357] = { "FOREST", "SWAMP" }, -- Feralas
+    [3478] = { "DESERT", "CITY" }, -- Gates of Ahn'Qiraj
+    [17065] = { "FOREST", "HAUNTED", "CITY" }, -- Gilneas
+    [721] = { "UNDERGROUND", "CITY" }, -- Gnomeregan
+    [267] = { "FOREST", "MOUNTAINOUS" }, -- Hillsbrad Foothills
+    [16597] = { "FOREST", "MOUNTAINOUS" }, -- Hyjal Summit
+    [1537] = { "UNDERGROUND", "CITY" }, -- Ironforge
+    [16842] = { "FOREST", "MOUNTAINOUS", "CITY" }, -- Krol'dok Stronghold
+    [38] = { "FOREST", "MOUNTAINOUS" }, -- Loch Modan
+    [17191] = { "HAUNTED", "CITY" }, -- Manor Mistmantle
+    [2100] = { "SWAMP", "HAUNTED", "UNDERGROUND" }, -- Maraudon
+    [2717] = { "UNDERGROUND" }, -- Molten Core
+    [493] = { "FOREST" }, -- Moonglade
+    [616] = { "FOREST", "MOUNTAINOUS" }, -- Mount Hyjal
+    [215] = { "FOREST", "MOUNTAINOUS" }, -- Mulgore
+    [3456] = { "HAUNTED", "CITY" }, -- Naxxramas
+    [16394] = { "HAUNTED", "CITY" }, -- Naxxramas
+    [2159] = { "UNDERGROUND" }, -- Onyxia's Lair
+    [1637] = { "WASTELAND", "DESERT", "CITY" }, -- Orgrimmar
+    [2437] = { "UNDERGROUND" }, -- Ragefire Chasm
+    [722] = { "WASTELAND", "HAUNTED", "CITY" }, -- Razorfen Downs
+    [491] = { "WASTELAND", "CITY" }, -- Razorfen Kraul
+    [44] = { "FOREST", "MOUNTAINOUS" }, -- Redridge Mountains
+    [16591] = { "FOREST", "SWAMP" }, -- Riverglades
+    [3429] = { "DESERT", "CITY" }, -- Ruins of Ahn'Qiraj
+    [16756] = { "FOREST", "HAUNTED", "CITY" }, -- Ruins of Gilneas
+    [16611] = { "WASTELAND", "HAUNTED", "CITY" }, -- Ruins of Lordaeron
+    [796] = { "HAUNTED", "CITY" }, -- Scarlet Monastery
+    [2057] = { "HAUNTED", "CITY" }, -- Scholomance
+    [51] = { "WASTELAND", "MOUNTAINOUS" }, -- Searing Gorge
+    [209] = { "FOREST", "HAUNTED", "CITY" }, -- Shadowfang Keep
+    [16651] = { "FOREST", "WASTELAND", "HAUNTED" }, -- Shen'dralas
+    [1377] = { "WASTELAND", "DESERT" }, -- Silithus
+    [130] = { "FOREST", "WASTELAND", "HAUNTED" }, -- Silverpine Forest
+    [406] = { "FOREST", "MOUNTAINOUS" }, -- Stonetalon Mountains
+    [1519] = { "FOREST", "CITY" }, -- Stormwind City
+    [33] = { "FOREST", "MOUNTAINOUS" }, -- Stranglethorn Vale
+    [2017] = { "WASTELAND", "HAUNTED", "CITY" }, -- Stratholme
+    [8] = { "FOREST", "SWAMP", "HAUNTED" }, -- Swamp of Sorrows
+    [440] = { "WASTELAND", "DESERT" }, -- Tanaris
+    [141] = { "FOREST" }, -- Teldrassil
+    [16076] = { "DESERT", "CITY" }, -- Temple of Ahn'Qiraj
+    [17] = { "WASTELAND", "DESERT", "MOUNTAINOUS" }, -- The Barrens
+    [16871] = { "UNDERGROUND" }, -- The Barrow Deeps
+    [1581] = { "UNDERGROUND", "CITY" }, -- The Deadmines
+    [16550] = { "SWAMP", "HAUNTED", "CITY" }, -- The Drowned City
+    [16919] = { "HAUNTED", "UNDERGROUND", "CITY" }, -- The Hall of Thanes
+    [47] = { "FOREST", "MOUNTAINOUS" }, -- The Hinterlands
+    [16667] = { "FOREST", "SWAMP" }, -- The Shaper's Terrace
+    [717] = { "UNDERGROUND", "CITY" }, -- The Stockade
+    [1477] = { "SWAMP", "HAUNTED", "CITY" }, -- The Temple of Atal'Hakkar
+    [400] = { "DESERT", "MOUNTAINOUS" }, -- Thousand Needles
+    [1638] = { "MOUNTAINOUS", "CITY" }, -- Thunder Bluff
+    [85] = { "FOREST", "WASTELAND", "HAUNTED" }, -- Tirisfal Glades
+    [1337] = { "DESERT", "UNDERGROUND", "CITY" }, -- Uldaman
+    [490] = { "FOREST", "SWAMP" }, -- Un'Goro Crater
+    [1497] = { "WASTELAND", "HAUNTED", "UNDERGROUND", "CITY" }, -- Undercity
+    [718] = { "SWAMP", "UNDERGROUND" }, -- Wailing Caverns
+    [3277] = { "FOREST", "CITY" }, -- Warsong Gulch
+    [16603] = { "FOREST", "CITY" }, -- Warsong Gulch
+    [28] = { "FOREST", "WASTELAND", "HAUNTED" }, -- Western Plaguelands
+    [40] = { "FOREST", "WASTELAND" }, -- Westfall
+    [11] = { "FOREST", "SWAMP" }, -- Wetlands
+    [618] = { "FOREST", "SNOWY", "MOUNTAINOUS" }, -- Winterspring
+    [16593] = { "FOREST", "MOUNTAINOUS" }, -- Zephras Isle
+    [1176] = { "WASTELAND", "DESERT", "HAUNTED", "CITY" }, -- Zul'Farrak
+    [1977] = { "FOREST", "HAUNTED", "CITY" }, -- Zul'Gurub
+}
+
+-- AreaTable ID -> biomes that a subzone adds to those of its zone.
+ns.subzoneBiomes = {
+    [17183] = { "FOREST", "SWAMP" }, -- Blackmaw Den (The Barrow Deeps)
+    [35] = { "FOREST", "CITY" }, -- Booty Bay (Stranglethorn Vale)
+    [16558] = { "CITY" }, -- Dalaran (City of Dalaran)
+    [2255] = { "CITY" }, -- Everlook (Winterspring)
+    [17185] = { "FOREST", "SWAMP" }, -- Fungi Forest (The Barrow Deeps)
+    [976] = { "CITY" }, -- Gadgetzan (Tanaris)
+    [17188] = { "FOREST", "SWAMP" }, -- Lair of the Seer (The Barrow Deeps)
+    [17186] = { "SNOWY", "UNDERGROUND" }, -- Lucent Grotto (The Barrow Deeps)
+    [17184] = { "SNOWY", "UNDERGROUND", "CITY" }, -- Seat of the Raven (The Barrow Deeps)
+    [17179] = { "SNOWY", "UNDERGROUND" }, -- Shimmering Cavern (The Barrow Deeps)
+    [17187] = { "SWAMP" }, -- Silken Hollow (The Barrow Deeps)
+    [16587] = { "SNOWY" }, -- Southern Peaks (Hyjal Summit)
+    [489] = { "FOREST" }, -- Thalanaar (Feralas)
+    [17180] = { "HAUNTED", "UNDERGROUND" }, -- The Barrow Deeps (The Barrow Deeps)
+    [16805] = { "SWAMP", "HAUNTED", "UNDERGROUND" }, -- The Undergrove (Hyjal Summit)
+    [16638] = { "FOREST", "CITY" }, -- Valanaar (Zephras Isle)
+    [17182] = { "WASTELAND", "UNDERGROUND", "CITY" }, -- Vault of Chains (The Barrow Deeps)
+    [16590] = { "HAUNTED" }, -- Verdant Labyrinth (Hyjal Summit)
+    [17181] = { "WASTELAND", "UNDERGROUND", "CITY" }, -- Vor'danar Prison (The Barrow Deeps)
 }

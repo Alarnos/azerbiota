@@ -1,12 +1,26 @@
 ## Interface: 16001
 ## Title: Azerbiota
-## Notes: Shows your current biome under the minimap.
+## Notes: Shows your current biome under the minimap and the type of enemies in the tooltip, dungeons and raids.
 ## Author: Alarnos
 ## Version: 0.1.0
 ## SavedVariables: AzerbiotaDB
 
 Locale.lua
 Data/Zones.lua
+Data/Models.lua
+Data/Groups.lua
+Data/Effects.lua
+Data/Gear.lua
+Data/Raids.lua
+Data/Dungeons.lua
 Core.lua
+Options.lua
 Biome.lua
+Species.lua
+Evidence.lua
+Groups.lua
+Bonuses.lua
+Instances.lua
+Damage.lua
+Share.lua
 Probe.lua

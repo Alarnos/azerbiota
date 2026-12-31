@@ -2,33 +2,19 @@ local _, ns = ...
 local L = ns.L
 
 -- Diagnostic for /azbio test: reports which target data addons may read.
--- Secret values can't be compared or concatenated, so check for them first.
 local MODEL_LOAD_DELAY = 0.5
 
 local model
 
-local function IsSecret(value)
-    return issecretvalue ~= nil and issecretvalue(value)
-end
-
 local function Describe(ok, value)
     if not ok then return L.ERROR end
-    if IsSecret(value) then return L.SECRET end
+    if ns.IsSecret(value) then return L.SECRET end
     if value == nil then return L.NONE end
     return tostring(value)
 end
 
 local function Report(label, func, ...)
     ns.Print(label .. ": " .. Describe(pcall(func, ...)))
-end
-
-local function GetNpcID()
-    local guid = UnitGUID("target")
-    if guid == nil or IsSecret(guid) then return guid end
-    local kind, _, _, _, _, npcID = strsplit("-", guid)
-    if kind == "Creature" or kind == "Vehicle" or kind == "Pet" then
-        return npcID
-    end
 end
 
 local function ReportModel()
@@ -39,7 +25,7 @@ end
 
 function ns.RunProbe()
     local exists = UnitExists("target")
-    if not IsSecret(exists) and not exists then
+    if not ns.IsSecret(exists) and not exists then
         ns.Print(L.NO_TARGET)
         return
     end
@@ -48,11 +34,14 @@ function ns.RunProbe()
     Report("In instance", IsInInstance)
     Report("Map ID", C_Map.GetBestMapForUnit, "player")
     Report("Name", UnitName, "target")
+    Report("Classification", UnitClassification, "target")
+    Report("Level", UnitLevel, "target")
+    Report("Can attack", UnitCanAttack, "player", "target")
     Report("Is player", UnitIsPlayer, "target")
     Report("Type", UnitCreatureType, "target")
     Report("Family", UnitCreatureFamily, "target")
     Report("Race", UnitRace, "target")
-    Report("NPC ID", GetNpcID)
+    Report("NPC ID", ns.GetNpcID, "target")
 
     if not model then
         -- Models only load while shown, so keep it shown but transparent.
